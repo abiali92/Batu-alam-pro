@@ -125,19 +125,29 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
     }
     .kpi {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 15px;
+      border-radius: 12px;
+      padding: 12px 13px;
       box-shadow: var(--shadow);
+      min-width: 0;
     }
-    .kpi .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi .val { font-size: 1.25rem; font-weight: 700; margin-top: 6px; }
-    .kpi .sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi .val { font-size: 1.08rem; font-weight: 700; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi .sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+    @media (max-width: 640px) {
+      .app-wrap { padding: 10px; padding-bottom: 40px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .kpi { padding: 10px 11px; }
+      .kpi .val { font-size: 0.98rem; }
+      .card { padding: 13px; margin-top: 10px; }
+      th, td { padding: 8px 7px; font-size: 0.8rem; }
+      .btn-sm { padding: 5px 8px; font-size: 0.76rem; }
+    }
     .pos { color: var(--success); }
     .neg { color: var(--danger); }
 
@@ -208,13 +218,15 @@
     .nota-summary .box-val { font-size: 1.15rem; font-weight: 700; color: #0f172a; margin-top: 3px; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td {
-      padding: 10px 10px;
+      padding: 9px 8px;
       border-bottom: 1px solid var(--border);
       text-align: left;
       vertical-align: top;
+      overflow-wrap: anywhere;
     }
+    td.num, th.num { text-align: right; white-space: nowrap; }
     th { background: var(--surface-2); font-weight: 700; color: #334155; white-space: nowrap; }
     .actions-cell { white-space: nowrap; display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -317,70 +329,75 @@
     <!-- DASHBOARD -->
     <section id="tab-dashboard" class="panel active">
       <div class="kpi-grid" id="kpiGrid"></div>
-      <div class="card">
-        <div class="card-head">
+
+      <details class="card" open>
+        <summary class="card-head" style="cursor:pointer;list-style:none;margin-bottom:0;">
           <div>
             <h2>Ringkasan Saldo Kas (Cut-off: <span id="saldoCutoffLabel">2027-01-01</span>)</h2>
-            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Hanya menghitung nota lunas &amp; pengeluaran bersumber <strong>Saldo Nota</strong> mulai tanggal cut-off.</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Nota lunas &amp; pengeluaran <strong>Saldo Nota</strong> mulai cut-off.</div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-light btn-sm" onclick="openSettingsModal()">Atur Saldo Awal / Cut-off</button>
-            <button class="btn btn-primary btn-sm" onclick="downloadCashCSV()">Download CSV Saldo</button>
-            <button class="btn btn-dark btn-sm" onclick="printCashReport()">Cetak / PDF Saldo</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+            <button class="btn btn-light btn-sm" onclick="openSettingsModal()">Cut-off</button>
+            <button class="btn btn-primary btn-sm" onclick="downloadCashCSV()">CSV</button>
+            <button class="btn btn-dark btn-sm" onclick="printCashReport()">PDF</button>
           </div>
-        </div>
-        <div class="kpi-grid" id="cashKpiGrid"></div>
-      </div>
-      <div class="card">
-        <div class="card-head">
+        </summary>
+        <div class="kpi-grid" id="cashKpiGrid" style="margin-top:12px;"></div>
+      </details>
+
+      <details class="card" open>
+        <summary class="card-head" style="cursor:pointer;list-style:none;margin-bottom:0;">
           <h2>Laporan Rekap Bulanan</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="monthFilter" style="width:auto;min-width:145px;" onchange="onMonthFilterChange()"></select>
-            <input id="rangeStart" type="date" style="width:auto;" onchange="onRangeFilterChange()" title="Tanggal mulai" />
-            <input id="rangeEnd" type="date" style="width:auto;" onchange="onRangeFilterChange()" title="Tanggal akhir" />
-            <button class="btn btn-light btn-sm" onclick="resetRangeFilter()">Reset Rentang</button>
-            <button class="btn btn-primary btn-sm" onclick="downloadMonthlyCSV()">Download CSV</button>
-            <button class="btn btn-dark btn-sm" onclick="printMonthlyReport()">Cetak / PDF</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;" onclick="event.stopPropagation()">
+            <select id="monthFilter" style="width:auto;min-width:110px;padding:5px 8px;font-size:0.8rem;" onchange="onMonthFilterChange()"></select>
+            <button class="btn btn-primary btn-sm" onclick="downloadMonthlyCSV()">CSV</button>
+            <button class="btn btn-dark btn-sm" onclick="printMonthlyReport()">PDF</button>
           </div>
+        </summary>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+          <input id="rangeStart" type="date" style="width:auto;padding:5px 8px;font-size:0.8rem;" onchange="onRangeFilterChange()" title="Tanggal mulai" />
+          <input id="rangeEnd" type="date" style="width:auto;padding:5px 8px;font-size:0.8rem;" onchange="onRangeFilterChange()" title="Tanggal akhir" />
+          <button class="btn btn-light btn-sm" onclick="resetRangeFilter()">Reset Rentang</button>
         </div>
-        <div class="kpi-grid" id="monthlyKpiGrid"></div>
-        <div class="table-wrap" style="margin-top:12px;">
+        <div class="kpi-grid" id="monthlyKpiGrid" style="margin-top:10px;"></div>
+        <div class="table-wrap" style="margin-top:10px;">
           <table>
             <thead>
               <tr>
                 <th>Komponen / Pihak</th>
                 <th>Keterangan</th>
-                <th>Nilai (Rp)</th>
+                <th class="num">Nilai (Rp)</th>
               </tr>
             </thead>
             <tbody id="monthlyDetailBody"></tbody>
           </table>
         </div>
-      </div>
-      <div class="card">
-        <div class="card-head">
+      </details>
+
+      <details class="card" open>
+        <summary class="card-head" style="cursor:pointer;list-style:none;margin-bottom:0;">
           <div>
-            <h2>Ringkasan Pembagian Hasil (Laba Bersih)</h2>
-            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px;">Mengacu pada Laba Bersih periode aktif mulai cut-off <strong id="splitCutoffLabel">2027-01-01</strong>.</div>
+            <h2>Ringkasan Pembagian Hasil</h2>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Cut-off aktif: <strong id="splitCutoffLabel">2027-01-01</strong></div>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button class="btn btn-warn btn-sm" onclick="confirmLoadSample()">Muat Data Contoh</button>
-            <button class="btn btn-danger btn-sm" onclick="confirmClearAll()">Hapus Semua Data</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;" onclick="event.stopPropagation()">
+            <button class="btn btn-warn btn-sm" onclick="confirmLoadSample()">Contoh</button>
+            <button class="btn btn-danger btn-sm" onclick="confirmClearAll()">Hapus</button>
           </div>
-        </div>
-        <div class="table-wrap">
+        </summary>
+        <div class="table-wrap" style="margin-top:10px;">
           <table>
             <thead>
               <tr>
                 <th>Pihak / Mitra</th>
-                <th>Persentase</th>
-                <th>Estimasi Bagian</th>
+                <th>Porsi</th>
+                <th class="num">Estimasi</th>
               </tr>
             </thead>
             <tbody id="dashboardSplitBody"></tbody>
           </table>
         </div>
-      </div>
+      </details>
     </section>
 
     <!-- PENJUALAN PER NOTA -->
@@ -1471,7 +1488,7 @@
         <tr>
           <td>${escapeHtml(s.nama)}</td>
           <td>${s.persen}%</td>
-          <td><strong>${formatRp(labaBersihActive * (s.persen / 100))}</strong></td>
+          <td class="num"><strong>${formatRp(labaBersihActive * (s.persen / 100))}</strong></td>
         </tr>
       `).join('');
     }
